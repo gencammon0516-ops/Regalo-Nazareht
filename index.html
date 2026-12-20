@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Feliz Navidad, Nazareth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fdf8ec;
+      --bg-bottom: #f3dfb0;
+      --paper: #fffdf8;
+      --paper-edge: #ead5a2;
+      --caramel: #8a5628;
+      --caramel-deep: #5e3918;
+      --ink: #3f2b18;
+      --muted: #846546;
+      --env-body: #f7e1a3;
+      --env-flap: #e7c97a;
+      --env-inner: #d8b560;
+      /* Cambia este enlace por el de tu imagen de Pompompurin (o './fondo-purin.png' en la carpeta) */
+      --purin-bg: none;
+      --purin-seal: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72), transparent 46%),
+        radial-gradient(circle at 85% 88%, rgba(196, 147, 74, 0.22), transparent 52%),
+        linear-gradient(165deg, var(--bg-top), var(--bg-bottom));
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--purin-bg);
+      background-size: 220px auto;
+      background-repeat: repeat;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 448px;
+      min-height: 650px;
+      background: linear-gradient(180deg, rgba(255, 254, 250, 0.96), rgba(253, 247, 232, 0.95));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(138, 86, 40, 0.22);
+      border-radius: 30px;
+      box-shadow:
+        0 30px 70px rgba(84, 52, 22, 0.18),
+        0 4px 14px rgba(84, 52, 22, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      padding: 28px 22px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.7rem, 9.5vw, 3.5rem);
+      color: var(--caramel);
+      line-height: 1.05;
+      font-weight: 400;
+      text-shadow: 0 2px 10px rgba(138, 86, 40, 0.12);
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Pantalla 1: Clave con Pompompurin en la esquina del visor */
+    .pin-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    .pin-corner-purin {
+      position: absolute;
+      top: -16px;
+      right: -18px;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      transform: rotate(12deg);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(94, 57, 24, 0.22));
+      z-index: 5;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pin-wrap.unlocked .pin-corner-purin {
+      transform: rotate(-10deg) scale(1.12);
+    }
+
+    .pin-display {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .pin-box {
+      width: 42px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffdf7, #f8ebd0);
+      border: 1.5px solid rgba(138, 86, 40, 0.32);
+      box-shadow: inset 0 2px 6px rgba(94, 57, 24, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--caramel-deep);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pin-box.filled {
+      border-color: var(--caramel);
+      background: linear-gradient(180deg, #fffaf0, #f3d689);
+      transform: translateY(-2px);
+    }
+
+    .pin-box.error {
+      border-color: #b84a39;
+      background: #fdeceb;
+      color: #8f2d20;
+    }
+
+    .pin-box.ok {
+      border-color: #6b8e23;
+      background: #eef5df;
+      color: #4f6b17;
+    }
+
+    .pin-display.shake {
+      animation: softShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes softShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .hint-btn {
+      border: 1px solid rgba(138, 86, 40, 0.28);
+      background: rgba(255, 251, 241, 0.92);
+      color: var(--caramel-deep);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(94, 57, 24, 0.08);
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .hint-btn:active { transform: scale(0.96); }
+
+    .hint-card {
+      width: 100%;
+      max-width: 320px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px) scale(0.97);
+      transition:
+        max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hint-card.open {
+      max-height: 90px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hint-box {
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fffaf0, #f7e6bd);
+      border: 1px dashed rgba(138, 86, 40, 0.42);
+      color: var(--ink);
+      font-size: 0.86rem;
+      box-shadow: 0 8px 18px rgba(94, 57, 24, 0.09);
+    }
+
+    .keypad {
+      width: 100%;
+      max-width: 288px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .key-btn {
+      height: 54px;
+      border-radius: 18px;
+      border: 1px solid rgba(138, 86, 40, 0.24);
+      background: linear-gradient(180deg, #fffdf8, #f7e8c6);
+      color: var(--caramel-deep);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(94, 57, 24, 0.1);
+      transition: transform 0.12s ease, background 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .key-btn:active {
+      transform: scale(0.93);
+      background: #f2d796;
+    }
+
+    .key-btn.ghost {
+      background: rgba(250, 236, 200, 0.65);
+      font-size: 1rem;
+    }
+
+    .status-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    /* Pantalla 2: Sobre con solapa 3D */
+    .envelope-wrap {
+      width: 284px;
+      height: 186px;
+      position: relative;
+      cursor: pointer;
+      margin: 10px 0;
+      perspective: 900px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrap:hover { transform: translateY(-5px); }
+
+    .envelope-body {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--env-body), #ebd089);
+      border-radius: 16px;
+      box-shadow:
+        0 22px 42px rgba(94, 57, 24, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f9e6b2, #eed38c);
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #f3da96, var(--env-flap));
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      filter: drop-shadow(0 6px 10px rgba(94, 57, 24, 0.14));
+    }
+
+    .envelope-wrap.opening .envelope-flap {
+      transform: rotateX(175deg);
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background-color: #fffdf7;
+      background-image: var(--purin-seal);
+      background-size: cover;
+      background-position: center;
+      border: 3px solid var(--caramel);
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      box-shadow:
+        0 10px 22px rgba(94, 57, 24, 0.28),
+        inset 0 0 0 3px rgba(255, 253, 247, 0.85);
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .envelope-wrap.opening .seal {
+      transform: translate(-50%, -50%) scale(0.75);
+      opacity: 0;
+    }
+
+    /* Pantalla 3: Carta + Reproductor + Carrusel deslizable */
+    .letter-card {
+      width: 100%;
+      background:
+        linear-gradient(180deg, rgba(255, 254, 250, 0.96), rgba(252, 245, 227, 0.96));
+      border-radius: 22px;
+      padding: 24px 20px;
+      border: 1px solid var(--paper-edge);
+      text-align: left;
+      box-shadow:
+        0 16px 36px rgba(94, 57, 24, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(138, 86, 40, 0.14);
+    }
+
+    .letter-header h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.2rem;
+      color: var(--caramel);
+      font-weight: 400;
+    }
+
+    .letter-card p {
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .sign {
+      text-align: right;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.85rem;
+      color: var(--caramel);
+      margin-top: 6px;
+    }
+
+    /* Cuadrito reproductor */
+    .music-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fffaf0, #f7e6bd);
+      border: 1px solid rgba(138, 86, 40, 0.24);
+      box-shadow: 0 8px 18px rgba(94, 57, 24, 0.09);
+      text-align: left;
+    }
+
+    .music-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(138, 86, 40, 0.3);
+      background: linear-gradient(145deg, var(--caramel), var(--caramel-deep));
+      color: #fffdf8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 12px rgba(94, 57, 24, 0.22);
+    }
+
+    .music-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .music-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-artist {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(138, 86, 40, 0.16);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .music-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--caramel);
+      transition: width 0.2s linear;
+    }
+
+    .gallery-heading {
+      width: 100%;
+      text-align: left;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .gallery-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gallery {
+      width: 100%;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .gallery::-webkit-scrollbar {
+      display: none;
+    }
+
+    .photo-slot {
+      flex: 0 0 100%;
+      aspect-ratio: 4 / 5;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #fffaf0, #f5e6c3);
+      border: 1px solid rgba(138, 86, 40, 0.22);
+      box-shadow: 0 10px 22px rgba(94, 57, 24, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .gallery-dots .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(138, 86, 40, 0.28);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+    }
+
+    .gallery-dots .dot.active {
+      width: 22px;
+      background: var(--caramel);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(138, 86, 40, 0.22);
+      background: #faecc8;
+      color: var(--caramel-deep);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(94, 57, 24, 0.08);
+    }
+
+    /* Nieve y confeti */
+    .effects-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .flake {
+      position: absolute;
+      top: -18px;
+      border-radius: 50%;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108dvh) rotate(540deg);
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="effects-layer" id="effectsLayer"></div>
+
+  <main class="app">
+    <!-- 1. Clave de acceso -->
+    <section class="screen active" id="screenLock">
+      <div class="script-title">Para ti · Navidad</div>
+
+      <div class="pin-wrap" id="pinWrap">
+        <img class="pin-corner-purin" src="purin-visor.png" alt="">
+        <div class="pin-display" id="pinDisplay" aria-label="Código de acceso">
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+        </div>
+      </div>
+
+      <button class="hint-btn" id="hintBtn" type="button" aria-expanded="false" aria-controls="hintCard">
+        ✦ Pista
+      </button>
+
+      <div class="hint-card" id="hintCard">
+        <div class="hint-box">La fecha de nuestro primer beso</div>
+      </div>
+
+      <div class="keypad" id="keypad" role="group" aria-label="Teclado numérico">
+        <button class="key-btn" type="button" data-digit="1">1</button>
+        <button class="key-btn" type="button" data-digit="2">2</button>
+        <button class="key-btn" type="button" data-digit="3">3</button>
+        <button class="key-btn" type="button" data-digit="4">4</button>
+        <button class="key-btn" type="button" data-digit="5">5</button>
+        <button class="key-btn" type="button" data-digit="6">6</button>
+        <button class="key-btn" type="button" data-digit="7">7</button>
+        <button class="key-btn" type="button" data-digit="8">8</button>
+        <button class="key-btn" type="button" data-digit="9">9</button>
+        <button class="key-btn ghost" type="button" id="clearPinBtn" aria-label="Borrar todo">C</button>
+        <button class="key-btn" type="button" data-digit="0">0</button>
+        <button class="key-btn ghost" type="button" id="backPinBtn" aria-label="Borrar último dígito">⌫</button>
+      </div>
+
+      <div class="status-text" id="lockStatus">Escribe la clave para abrir</div>
+    </section>
+
+    <!-- 2. Sobre -->
+    <section class="screen" id="screenEnvelope">
+      <div class="script-title">Feliz Navidad</div>
+      <div class="subtitle">Diciembre · 2026</div>
+      <div class="envelope-wrap" id="openEnvelopeBtn" role="button" tabindex="0" aria-label="Abrir carta">
+        <div class="envelope-body">
+          <div class="envelope-pocket"></div>
+          <div class="envelope-flap"></div>
+          <div class="seal">
+            <img src="sello.jpg" alt="Sello" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+          </div>
+        </div>
+      </div>
+      <div class="status-text">Toca el sello para abrir tu sorpresa</div>
+    </section>
+
+    <!-- 3. Carta + Reproductor + Carrusel de 4 fotos -->
+    <section class="screen" id="screenLetter">
+      <article class="letter-card">
+        <div class="letter-header">
+          <h2>Mi Carboncito,</h2>
+          <button class="btn-secondary" id="replayBtn" type="button">Repetir</button>
+        </div>
+        <p>
+          Escribe aquí tu carta navideña para Nazareth.
+        </p>
+        <div class="sign">Siempre tuyo</div>
+      </article>
+
+      <div class="music-box" aria-label="Reproductor de canción">
+        <button class="music-btn" id="musicBtn" type="button" aria-label="Reproducir o pausar canción">▶</button>
+        <div class="music-meta">
+          <div class="music-title">Savior</div>
+          <div class="music-artist">Novulent</div>
+          <div class="music-bar">
+            <div class="music-fill" id="musicFill"></div>
+          </div>
+        </div>
+        <audio id="bgMusic" src="cancion.mp3" preload="metadata" loop></audio>
+      </div>
+
+      <div class="gallery-heading">Nuestros recuerdos</div>
+      <div class="gallery-wrap">
+        <div class="gallery" id="gallerySlider" tabindex="0" aria-label="Galería deslizable de recuerdos">
+          <div class="photo-slot"><img src="foto1.jpg" alt="Recuerdo 1"></div>
+          <div class="photo-slot"><img src="foto2.jpg" alt="Recuerdo 2"></div>
+          <div class="photo-slot"><img src="foto3.jpg" alt="Recuerdo 3"></div>
+          <div class="photo-slot"><img src="foto4.jpg" alt="Recuerdo 4"></div>
+          <div class="photo-slot"><img src="foto5.jpg" alt="Recuerdo 5"></div>
+<div class="photo-slot"><img src="foto6.jpg" alt="Recuerdo 6"></div>
+
+        </div>
+        <div class="gallery-dots" id="galleryDots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SECRET_PIN = '251224';
+
+    const pinBoxes = Array.from(document.querySelectorAll('.pin-box'));
+    const pinWrap = document.getElementById('pinWrap');
+    const pinDisplay = document.getElementById('pinDisplay');
+    const lockStatus = document.getElementById('lockStatus');
+    const hintBtn = document.getElementById('hintBtn');
+    const hintCard = document.getElementById('hintCard');
+    const keypad = document.getElementById('keypad');
+    const backPinBtn = document.getElementById('backPinBtn');
+    const clearPinBtn = document.getElementById('clearPinBtn');
+
+    const screenLock = document.getElementById('screenLock');
+    const screenEnvelope = document.getElementById('screenEnvelope');
+    const screenLetter = document.getElementById('screenLetter');
+    const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const effectsLayer = document.getElementById('effectsLayer');
+
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicFill = document.getElementById('musicFill');
+
+    const gallerySlider = document.getElementById('gallerySlider');
+    const galleryDots = Array.from(document.querySelectorAll('#galleryDots .dot'));
+
+    let pinInput = '';
+    let lockedCheck = false;
+    let openingEnvelope = false;
+    let snowInterval = null;
+
+    function syncMusicUI() {
+      musicBtn.textContent = bgMusic.paused ? '▶' : '⏸';
+    }
+
+    async function toggleMusic(forcePlay = false) {
+      try {
+        if (forcePlay || bgMusic.paused) {
+          await bgMusic.play();
+        } else {
+          bgMusic.pause();
+        }
+      } catch (err) {
+        // Si el navegador bloquea el autoplay, queda listo para tocar ▶
+      }
+      syncMusicUI();
+    }
+
+    musicBtn.addEventListener('click', () => toggleMusic(false));
+    bgMusic.addEventListener('play', syncMusicUI);
+    bgMusic.addEventListener('pause', syncMusicUI);
+    bgMusic.addEventListener('timeupdate', () => {
+      if (!bgMusic.duration) return;
+      musicFill.style.width = ((bgMusic.currentTime / bgMusic.duration) * 100) + '%';
+    });
+
+    if (gallerySlider && galleryDots.length) {
+      gallerySlider.addEventListener('scroll', () => {
+        const slideWidth = gallerySlider.clientWidth + 12;
+        const index = Math.max(0, Math.min(galleryDots.length - 1, Math.round(gallerySlider.scrollLeft / slideWidth)));
+        galleryDots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+      }, { passive: true });
+    }
+
+    hintBtn.addEventListener('click', () => {
+      const isOpen = hintCard.classList.toggle('open');
+      hintBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    function renderPinBoxes(stateClass = '') {
+      pinBoxes.forEach((box, idx) => {
+        const ch = pinInput[idx] || '';
+        box.textContent = ch ? '•' : '';
+        box.classList.toggle('filled', Boolean(ch));
+        box.classList.remove('error', 'ok');
+        if (stateClass) box.classList.add(stateClass);
+      });
+    }
+
+    function unlockByPin() {
+      lockedCheck = true;
+      renderPinBoxes('ok');
+      pinWrap.classList.add('unlocked');
+      lockStatus.textContent = '¡Clave correcta! Bienvenida, amor';
+
+      setTimeout(() => {
+        screenLock.classList.remove('active');
+        screenEnvelope.classList.add('active');
+      }, 620);
+    }
+
+    function rejectPin() {
+      lockedCheck = true;
+      renderPinBoxes('error');
+      pinDisplay.classList.remove('shake');
+      void pinDisplay.offsetWidth;
+      pinDisplay.classList.add('shake');
+      lockStatus.textContent = 'Esa no es la fecha, inténtalo de nuevo';
+
+      setTimeout(() => {
+        pinInput = '';
+        renderPinBoxes('');
+        lockedCheck = false;
+      }, 480);
+    }
+
+    function pushDigit(digit) {
+      if (lockedCheck || pinInput.length >= pinBoxes.length) return;
+      pinInput += digit;
+      renderPinBoxes('');
+      lockStatus.textContent = '';
+
+      if (pinInput.length === pinBoxes.length) {
+        if (pinInput === SECRET_PIN) {
+          unlockByPin();
+        } else {
+          rejectPin();
+        }
+      }
+    }
+
+    keypad.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-digit]');
+      if (!btn) return;
+      pushDigit(btn.dataset.digit);
+    });
+
+    backPinBtn.addEventListener('click', () => {
+      if (lockedCheck || !pinInput.length) return;
+      pinInput = pinInput.slice(0, -1);
+      renderPinBoxes('');
+    });
+
+    clearPinBtn.addEventListener('click', () => {
+      if (lockedCheck) return;
+      pinInput = '';
+      renderPinBoxes('');
+      lockStatus.textContent = 'Escribe la clave para abrir';
+    });
+
+    function spawnBurst(count, colors, minSize, maxSize, durationBase) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'flake';
+        const size = minSize + Math.random() * (maxSize - minSize);
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (durationBase + Math.random() * 1.8) + 's';
+        el.style.animationDelay = (Math.random() * 0.45) + 's';
+        effectsLayer.appendChild(el);
+        setTimeout(() => el.remove(), (durationBase + 2.5) * 1000);
+      }
+    }
+
+    function startSoftSnow() {
+      stopSoftSnow();
+      spawnBurst(24, ['#ffffff', '#fff6d6'], 5, 9, 3.2);
+      snowInterval = setInterval(() => {
+        spawnBurst(8, ['#ffffff', '#fff6d6'], 5, 8, 3.4);
+      }, 1400);
+    }
+
+    function stopSoftSnow() {
+      if (snowInterval) {
+        clearInterval(snowInterval);
+        snowInterval = null;
+      }
+    }
+
+    openEnvelopeBtn.addEventListener('click', () => {
+      if (openingEnvelope) return;
+      openingEnvelope = true;
+      openEnvelopeBtn.classList.add('opening');
+      spawnBurst(55, ['#8a5628', '#f2c348', '#fff4cc', '#d4944a', '#d97757'], 8, 13, 1.8);
+      toggleMusic(true);
+
+      setTimeout(() => {
+        startSoftSnow();
+        screenEnvelope.classList.remove('active');
+        screenLetter.classList.add('active');
+        openingEnvelope = false;
+      }, 650);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      stopSoftSnow();
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+      musicFill.style.width = '0%';
+      syncMusicUI();
+
+      if (gallerySlider) {
+        gallerySlider.scrollTo({ left: 0, behavior: 'auto' });
+      }
+
+      pinInput = '';
+      lockedCheck = false;
+      openingEnvelope = false;
+      openEnvelopeBtn.classList.remove('opening');
+      pinWrap.classList.remove('unlocked');
+      hintCard.classList.remove('open');
+      hintBtn.setAttribute('aria-expanded', 'false');
+      renderPinBoxes('');
+      lockStatus.textContent = 'Escribe la clave para abrir';
+      screenLetter.classList.remove('active');
+      screenLock.classList.add('active');
+    });
+  </script>
+</body>
+</html>
